@@ -114,15 +114,41 @@ export async function runScout(app: App, opts: ScoutOptions = {}): Promise<Scout
   return result;
 }
 
-function screenJob(app: App, id: number, result: ScoutResult): void {
+export interface AddJobResult {
+  id: number;
+  /** False when the job was already in the pipeline; nothing was changed then. */
+  added: boolean;
+  status: string;
+  /** Why the first-pass screening dropped or parked it, or the fit reasons when it was kept. */
+  reasons: string[];
+}
+
+/**
+ * Adds a job the agent found itself, e.g. on LinkedIn in the user's browser, and screens it like a scouted one.
+ * Known jobs (same company and title) are returned as they are.
+ */
+export function addJob(app: App, input: RawJobInput): AddJobResult {
+  const job = RawJob.parse(input);
+  const known = app.repo.findByFingerprint(job.company, job.title);
+  if (known) return { id: known.id, added: false, status: known.status, reasons: [] };
+  const [id] = app.repo.insertJobs([job]);
+  if (id === undefined) throw new Error("The job could not be stored.");
+  const tally: ScoutResult = { fetched: 1, new: 1, kept: 0, dropped: 0, parked: 0, bySource: {}, errors: [] };
+  const verdict = screenJob(app, id, tally);
   const row = app.repo.getJob(id);
-  if (!row) return;
+  return { id, added: true, status: row?.status ?? "new", reasons: verdict };
+}
+
+function screenJob(app: App, id: number, result: ScoutResult): string[] {
+  const row = app.repo.getJob(id);
+  if (!row) return [];
   const verdict = screen(toRawJob(row), app.config);
   if (verdict.decision === "keep") {
     app.repo.setFit(id, verdict.score, verdict.reasons);
     result.kept++;
-  } else {
-    app.repo.setStatus(id, verdict.decision === "drop" ? "dropped" : "parked", "scout", verdict.reason);
-    result[verdict.decision === "drop" ? "dropped" : "parked"]++;
+    return verdict.reasons;
   }
+  app.repo.setStatus(id, verdict.decision === "drop" ? "dropped" : "parked", "scout", verdict.reason);
+  result[verdict.decision === "drop" ? "dropped" : "parked"]++;
+  return [verdict.reason];
 }

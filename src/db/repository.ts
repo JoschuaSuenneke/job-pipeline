@@ -83,6 +83,15 @@ export class Repository {
     return ids;
   }
 
+  /** The stored job with this company and title, if any. */
+  findByFingerprint(company: string, title: string): JobRow | null {
+    return (
+      (this.db
+        .query("SELECT * FROM jobs WHERE fingerprint = $fp")
+        .get({ $fp: fingerprint(company, title) }) as JobRow | null) ?? null
+    );
+  }
+
   getJob(id: number): JobRow | null {
     return this.db.query("SELECT * FROM jobs WHERE id = ?").get(id) as JobRow | null;
   }

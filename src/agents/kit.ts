@@ -42,6 +42,8 @@ export function writeAgentKit(ws: Workspace, config: Config): KitResult {
   if (drivers.has("codex") || drivers.has("generic-mcp")) write("AGENTS.md", manual);
 
   const spec = mcpServerSpec(ws);
-  const codexSnippet = `[mcp_servers.job-pipeline]\ncommand = "${spec.command}"\nargs = ["${MCP_ENTRY}"]\nenv = { JOB_PIPELINE_HOME = "${ws.root}" }\n`;
+  // Codex has no Claude in Chrome; Playwright MCP with a saved profile keeps the user's LinkedIn login between runs.
+  const browserProfile = join(ws.root, "browser-profile");
+  const codexSnippet = `[mcp_servers.job-pipeline]\ncommand = "${spec.command}"\nargs = ["${MCP_ENTRY}"]\nenv = { JOB_PIPELINE_HOME = "${ws.root}" }\n\n[mcp_servers.playwright]\ncommand = "npx"\nargs = ["@playwright/mcp@latest", "--user-data-dir", "${browserProfile}"]\n`;
   return { written, codexSnippet };
 }

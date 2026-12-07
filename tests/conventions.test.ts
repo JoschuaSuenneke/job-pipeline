@@ -67,4 +67,21 @@ describe("conventions", () => {
       .filter((f) => sql.test(readFileSync(f, "utf8")));
     expect(offenders).toEqual([]);
   });
+
+  test("the agent manual covers the career interview and browser applications", () => {
+    const app = tempApp();
+    const manual = renderManual(app.config);
+    for (const part of [
+      "career interview",
+      "Energy",
+      "Deal-breakers",
+      "### linkedin",
+      "Easy Apply",
+      "### Browser",
+      "claude --chrome",
+    ]) {
+      expect(manual).toContain(part);
+    }
+    app.close();
+  });
 });

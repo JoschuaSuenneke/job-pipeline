@@ -51,6 +51,9 @@ export const FACT_SECTIONS = [
   "achievement",
   "answer",
   "constraint",
+  // What the user wants from their next job, from the career interview in onboarding: energy, field,
+  // level, company, deal-breakers. Used for triage; never printed on a CV.
+  "preference",
 ] as const;
 
 /** A fact about the user. Nothing reaches a CV, cover note or form answer unless it traces to a confirmed fact. */

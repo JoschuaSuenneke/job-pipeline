@@ -3,12 +3,13 @@ import { join } from "node:path";
 import type { McpServer } from "@modelcontextprotocol/sdk/server/mcp.js";
 import { z } from "zod";
 import type { App } from "../core/app.ts";
+import { ApplyMethod, WorkMode } from "../core/schema.ts";
 import { loadFacts } from "../core/workspace.ts";
 import { checkClaims } from "../cv/factcheck.ts";
 import { renderCoverHtml, renderCvHtml, toParagraphs, writeDocument } from "../cv/render.ts";
 import { buildCv } from "../cv/select.ts";
 import { createProvider, syncMail } from "../mail/sync.ts";
-import { runScout } from "../sources/scout.ts";
+import { addJob, runScout } from "../sources/scout.ts";
 import { fail, ok } from "./result.ts";
 
 const slug = (s: string) =>
@@ -29,6 +30,35 @@ export function registerWorkTools(server: McpServer, app: App): void {
       inputSchema: { only: z.array(z.string()).optional() },
     },
     async ({ only }) => ok(await runScout(app, { only })),
+  );
+
+  server.registerTool(
+    "add_job",
+    {
+      description:
+        "Add a job you found yourself, for example on LinkedIn in the user's browser or a link the user pasted. Copy the full description from the posting. It is screened like a scouted job; a job already in the pipeline is returned unchanged.",
+      inputSchema: {
+        title: z.string().min(1),
+        company: z.string().min(1),
+        url: z.url(),
+        description: z.string().min(1),
+        location: z.string().default(""),
+        workMode: WorkMode.default("unknown"),
+        applyMethod: ApplyMethod.default("unknown"),
+        applyEmail: z.string().optional(),
+        salaryMin: z.number().optional(),
+        salaryMax: z.number().optional(),
+        currency: z.string().optional(),
+        source: z.string().default("manual"),
+      },
+    },
+    async (input) => {
+      try {
+        return ok(addJob(app, input));
+      } catch (err) {
+        return fail(err instanceof Error ? err.message : String(err));
+      }
+    },
   );
 
   server.registerTool(

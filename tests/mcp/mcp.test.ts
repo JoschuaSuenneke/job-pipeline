@@ -27,6 +27,7 @@ describe("MCP server", () => {
       "propose_facts",
       "confirm_fact",
       "triage_job",
+      "add_job",
       "build_cv",
       "save_cover_note",
       "record_approval",
@@ -87,6 +88,29 @@ describe("MCP server", () => {
       text: "At Google I grew revenue by 300% and I would love to bring that to your team.",
     });
     expect(res.error).toBe(true);
+    app.close();
+  });
+
+  test("add_job stores a job found in the browser, screens it, and returns a known job unchanged", async () => {
+    const { app, call } = await connect();
+    const job = {
+      title: "Product Analyst",
+      company: "Example Labs",
+      url: "https://www.linkedin.com/jobs/view/123",
+      description: "We are looking for a product analyst to work with our product team.",
+      workMode: "remote",
+      applyMethod: "easy_apply",
+      source: "linkedin",
+    };
+    const first = await call("add_job", job);
+    expect(first.error).toBe(false);
+    expect(first.data.added).toBe(true);
+    const stored = app.repo.getJob(first.data.id);
+    expect(stored?.source).toBe("linkedin");
+    expect(stored?.apply_method).toBe("easy_apply");
+    const again = await call("add_job", job);
+    expect(again.data.added).toBe(false);
+    expect(again.data.id).toBe(first.data.id);
     app.close();
   });
 });

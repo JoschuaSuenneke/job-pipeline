@@ -133,8 +133,8 @@ export async function runInit(ws: Workspace, io: Prompter): Promise<Config> {
       "  job-pipeline mail setup     connect your mailbox (optional)",
       "  bunx playwright install chromium   renders your CVs as PDF",
       "  Claude Code: install the Claude in Chrome extension and sign in to LinkedIn in Chrome yourself",
-      `  cd ${ws.root} && claude --chrome      or: codex`,
-      '  then say: "onboard me"      CV, a career interview about what you want, then your facts',
+      `  cd ${ws.root} && claude --chrome "onboard me"      or: codex "onboard me"`,
+      "  onboarding goes through your CV, a career interview about what you want, then your facts",
     ].join("\n"),
   );
   return config;

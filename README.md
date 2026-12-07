@@ -23,7 +23,7 @@ Set up job-pipeline for me: https://github.com/JoschuaSuenneke/job-pipeline
 4. Ask me for my CV file and run `bun src/cli/index.ts import-cv <path>`.
 5. Run `bunx playwright install chromium` so CVs are rendered as PDFs.
 6. Help me set up the browser it applies with: for Claude Code, I install the Claude in Chrome extension and sign in to LinkedIn in Chrome myself; for Codex, add the Playwright lines that `init` printed to ~/.codex/config.toml.
-7. Tell me to open Claude Code (with `claude --chrome`) or Codex in ~/.job-pipeline and say "onboard me".
+7. Finish by giving me this one command to start onboarding in a new terminal (onboarding runs in ~/.job-pipeline, where the job-pipeline tools are set up): `cd ~/.job-pipeline && claude --chrome "onboard me"`, or for Codex `cd ~/.job-pipeline && codex "onboard me"`. Onboarding takes me through my CV, a career interview about what I want, and the numbers and stories my CV leaves out.
 
 Don't connect a mailbox, apply to any job or send anything during setup.
 ```
@@ -43,8 +43,7 @@ This opens the dashboard with a fictional pipeline in a few seconds, no setup ne
 bun src/cli/index.ts init              # targets, commute, pay, rules, your agent
 bun src/cli/index.ts import-cv cv.pdf
 bunx playwright install chromium       # renders CVs as PDF
-cd ~/.job-pipeline && claude --chrome  # or codex
-> onboard me
+cd ~/.job-pipeline && claude --chrome "onboard me"   # or: codex "onboard me"
 ```
 
 Onboarding goes through your CV, then a career interview (which work gives you energy, the field, level and company you want, your hard constraints and deal-breakers), then the numbers and stories your CV leaves out. It ends with a summary of what you're looking for for you to confirm.
